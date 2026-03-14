@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreakUp</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <meta name="description" content="Track your daily habits with satisfying streaks — ADHD-friendly and visually rewarding." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── CELEBRATION OVERLAY (shared) ─── -->
+  <div id="celebrationOverlay" class="celebration-overlay hidden">
+    <canvas id="confettiCanvas"></canvas>
+    <canvas id="burstCanvas"></canvas>
+    <div class="celebration-content">
+      <div class="celebration-emoji" id="celebrationEmoji">🔥</div>
+      <div class="celebration-title" id="celebrationTitle">STREAK!</div>
+      <div class="celebration-sub" id="celebrationSub">Keep it up!</div>
+    </div>
+  </div>
+
+  <!-- ─── ADD TASK MODAL ─── -->
+  <div id="addTaskModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">✨ New Task</h2>
+      <label class="modal-label" for="taskNameInput">Task Name</label>
+      <input class="modal-input" id="taskNameInput" type="text" placeholder="e.g. Bible Study" maxlength="32" autocomplete="off" />
+      <label class="modal-label">Pick a Color</label>
+      <div class="color-picker" id="colorPicker"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="cancelTaskBtn">Cancel</button>
+        <button class="btn btn-add" id="saveTaskBtn">Add Task 🎯</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: HOME
+  ══════════════════════════════════════════ -->
+  <div id="homePage" class="page">
+    <header class="app-header">
+      <div class="header-logo">🔥 StreakUp</div>
+      <div class="header-date" id="headerDate"></div>
+    </header>
+    <main class="app-main">
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Your Daily Streaks</h1>
+          <p>Show up every day. One click at a time.</p>
+        </div>
+      </section>
+      <section class="tasks-section">
+        <div class="tasks-header">
+          <h2 class="tasks-title">My Habits</h2>
+          <button class="btn btn-new-task" id="openAddTaskBtn">+ New Task</button>
+        </div>
+        <div class="tasks-grid" id="tasksGrid"></div>
+        <div class="empty-state hidden" id="emptyState">
+          <div class="empty-icon">🌱</div>
+          <p>No habits yet!<br />Add your first one to get started.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: TASK DETAIL
+  ══════════════════════════════════════════ -->
+  <div id="detailPage" class="page hidden">
+
+    <!-- Full-screen themed background -->
+    <div class="detail-bg" id="detailBg"></div>
+    <div class="detail-overlay"></div>
+
+    <!-- Floating particles (rendered by JS) -->
+    <canvas id="detailParticles" class="detail-particles"></canvas>
+
+    <!-- Header bar -->
+    <header class="detail-header">
+      <button class="back-btn" id="backBtn" aria-label="Back to home">
+        <span class="back-arrow">←</span>
+        <span class="back-label">Home</span>
+      </button>
+      <span class="detail-header-name" id="detailHeaderName"></span>
+      <div class="detail-header-date" id="detailHeaderDate"></div>
+    </header>
+
+    <!-- Center content -->
+    <div class="detail-center">
+      <div class="detail-task-name" id="detailTaskName"></div>
+      <div class="detail-streak-wrap">
+        <button class="detail-streak-btn" id="detailStreakBtn" aria-label="Log streak">
+          <span class="detail-streak-count" id="detailStreakCount">0</span>
+          <span class="detail-streak-days">day streak</span>
+          <div class="detail-streak-ring" id="detailStreakRing"></div>
+        </button>
+      </div>
+      <div class="detail-status" id="detailStatus">👆 Tap the button to log today!</div>
+    </div>
+
+    <!-- ─── 2D MASCOT CHARACTER ─── -->
+    <div class="mascot-wrap" id="mascotWrap">
+      <!-- Flame body made with SVG + CSS animations -->
+      <svg class="mascot-svg" id="mascotSvg" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shadow -->
+        <ellipse class="mascot-shadow" cx="60" cy="155" rx="32" ry="8" fill="rgba(0,0,0,0.25)" />
+        <!-- Main flame body -->
+        <path class="flame-body" d="
+          M60 10
+          C40 20, 20 40, 25 65
+          C28 80, 20 90, 22 105
+          C24 125, 40 145, 60 148
+          C80 145, 96 125, 98 105
+          C100 90, 92 80, 95 65
+          C100 40, 80 20, 60 10Z
+        " fill="url(#flameGrad)" />
+        <!-- Inner secondary flame -->
+        <path class="flame-inner" d="
+          M60 30
+          C48 40, 38 55, 42 72
+          C45 84, 40 94, 45 108
+          C50 122, 60 138, 60 138
+          C60 138, 70 122, 75 108
+          C80 94, 75 84, 78 72
+          C82 55, 72 40, 60 30Z
+        " fill="url(#flameInner)" opacity="0.85" />
+        <!-- Eyes -->
+        <ellipse class="mascot-eye" cx="47" cy="90" rx="9" ry="10" fill="white" />
+        <ellipse class="mascot-eye" cx="73" cy="90" rx="9" ry="10" fill="white" />
+        <ellipse cx="49" cy="92" rx="5" ry="6" fill="#1A1A1A" />
+        <ellipse cx="75" cy="92" rx="5" ry="6" fill="#1A1A1A" />
+        <!-- Pupils 
+        <circle cx="51" cy="90" r="2" fill="white" />
+        <circle cx="77" cy="90" r="2" fill="white" /> -->
+        <!-- Smile -->
+        <path class="mascot-smile" d="M50 108 Q60 118 70 108" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Cheek blush -->
+        <ellipse cx="40" cy="102" rx="7" ry="4" fill="rgba(255,120,120,0.45)" />
+        <ellipse cx="80" cy="102" rx="7" ry="4" fill="rgba(255,120,120,0.45)" />
+        <!-- Small inner flame highlight -->
+        <ellipse cx="52" cy="60" rx="5" ry="8" fill="rgba(255,255,200,0.55)" transform="rotate(-10,52,60)" />
+
+        <!-- Sparkle particles (hidden until celebrate) -->
+        <g class="mascot-sparkles" id="mascotSparkles" visibility="hidden">
+          <text x="5"  y="30"  class="spark" font-size="18">✨</text>
+          <text x="90" y="25"  class="spark" font-size="16" style="animation-delay:0.1s">⭐</text>
+          <text x="0"  y="75"  class="spark" font-size="14" style="animation-delay:0.2s">💥</text>
+          <text x="100" y="70" class="spark" font-size="14" style="animation-delay:0.15s">✨</text>
+          <text x="30" y="10"  class="spark" font-size="12" style="animation-delay:0.05s">⭐</text>
+          <text x="75" y="10"  class="spark" font-size="12" style="animation-delay:0.25s">💥</text>
+        </g>
+
+        <defs>
+          <radialGradient id="flameGrad" cx="50%" cy="40%" r="60%">
+            <stop offset="0%"   stop-color="#FFF176" />
+            <stop offset="35%"  stop-color="#FF9800" />
+            <stop offset="70%"  stop-color="#FF5722" />
+            <stop offset="100%" stop-color="#BF360C" />
+          </radialGradient>
+          <radialGradient id="flameInner" cx="50%" cy="35%" r="55%">
+            <stop offset="0%"   stop-color="#FFFDE7" />
+            <stop offset="40%"  stop-color="#FFCC02" />
+            <stop offset="100%" stop-color="#FF6D00" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+      </svg>
+    </div>
+
+  </div><!-- /detailPage -->
+
+  <!-- Task card template -->
+  <template id="taskCardTemplate">
+    <div class="task-card" data-task-id="">
+      <div class="task-card-header">
+        <span class="task-card-name"></span>
+        <button class="task-card-delete" title="Delete task">✕</button>
+      </div>
+      <button class="streak-btn" aria-label="Log streak">
+        <span class="streak-count">0</span>
+        <span class="streak-label">day streak</span>
+      </button>
+      <div class="task-card-status"></div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
